@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.4
+
 The map's look no longer turns the whole map into one flat colour.
 
 ## 0.11.3
