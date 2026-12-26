@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The map's look no longer turns the whole map into one flat colour.
+
 ## 0.11.3
 
 An app that hosts the map can ask for its colours graded: less saturated, darker, tinted, with the route and the traffic kept as they are.

@@ -457,7 +457,7 @@ void main() {
     cr_unlooked();
     vec3 c = gl_FragColor.rgb;
     float y = dot(c, vec3(0.299, 0.587, 0.114));
-    vec3 g = (u_look.w + (vec3(y) + (c - vec3(y)) * u_look.x) * u_look.y) * u_tint;
+    vec3 g = (u_look.z + (vec3(y) + (c - vec3(y)) * u_look.x) * u_look.y) * u_tint;
     float keep = u_look.w > 0.0 ? max(smoothstep(u_look.w, u_look.w + 0.12, y),
                                       smoothstep(0.2, 0.35, c.r - max(c.g, c.b))) : 0.0;
     gl_FragColor.rgb = clamp(mix(g, c, keep), 0.0, 1.0);

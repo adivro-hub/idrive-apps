@@ -2493,6 +2493,9 @@ static void layers_and_hosting()
     bright.look_lift = 21;
     a.host(sc, bright);
     r.pump(100);
+    ok("look_shader: the lift is u_look.z, keep u_look.w (a lift of keep made the map one flat colour, in the car)",
+       has(crs::look_shader("void main() { gl_FragColor = vec4(1.0); }"), "(u_look.z + (vec3(y)") &&
+           !has(crs::look_shader("void main() { gl_FragColor = vec4(1.0); }"), "(u_look.w +"));
     ok("a look out of range refused", has(ea.errors, "host: look_lift must be a number from 0 to 20"));
     a.host(sc, h);
     r.pump(100);
