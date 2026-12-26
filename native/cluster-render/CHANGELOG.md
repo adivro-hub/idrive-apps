@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-An app that hosts the map can ask for its colours graded: less saturated, darker, tinted, with the route and the traffic kept as they are.
-
 ## 0.11.3
+
+An app that hosts the map can ask for its colours graded: less saturated, darker, tinted, with the route and the traffic kept as they are.
 
 Recover from a failed overlay and keep other layers visible when an app sends an invalid frame or display setting.
 
