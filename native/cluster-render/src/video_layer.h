@@ -102,16 +102,19 @@ struct VideoEdge {
 /* A host's look for the hosted picture (PROTOCOL.md "host", look_*): its
  * colour's saturation, gain and lift (after the gain), a tint multiplied
  * in, and the parts kept as they are: pixels at least keep bright (a
- * smooth step over 0.12 above it) and red ones (traffic), 0: none kept.
+ * smooth step over 0.12 above it) and red ones (traffic), 0: none kept;
+ * with vivid, also the strongly coloured ones (max - min of r, g, b at
+ * least vivid, over 0.1 above it: a route, traffic), 0: not those.
  * The default changes nothing. */
 struct VideoLook {
     float sat = 1, gain = 1, lift = 0, keep = 0;
     float tint[3] = {1, 1, 1};
+    float vivid = 0;
     bool on() const { return sat != 1 || gain != 1 || lift != 0 || tint[0] != 1 || tint[1] != 1 || tint[2] != 1; }
     bool operator==(const VideoLook &o) const
     {
         return sat == o.sat && gain == o.gain && lift == o.lift && keep == o.keep && tint[0] == o.tint[0] &&
-               tint[1] == o.tint[1] && tint[2] == o.tint[2];
+               tint[1] == o.tint[1] && tint[2] == o.tint[2] && vivid == o.vivid;
     }
     bool operator!=(const VideoLook &o) const { return !(*this == o); }
 };

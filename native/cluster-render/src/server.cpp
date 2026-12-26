@@ -1314,7 +1314,7 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
                                  {"repeat", "1"},
                                  {"always_packed", "1"},
                                  {"host_edge", "1"},
-                                 {"host_look", "1"},
+                                 {"host_look", "2"},
                                  {"preload", "1"},
                                  {"others_fps", "1"},
                                  {"render_state", "1"},
@@ -1928,10 +1928,10 @@ void Server::op_host(Client &c, uint32_t ref, const cr::Json &j)
         }
     /* the optional look of the hosted picture (PROTOCOL.md "host", look_*),
      * in percent */
-    static const char *const look_keys[] = {"look_sat", "look_gain", "look_lift", "look_keep", "look_r", "look_g", "look_b"};
-    static const double look_max[] = {100, 100, 20, 100, 200, 200, 200};
-    double lv[7] = {100, 100, 0, 0, 100, 100, 100};
-    for (size_t i = 0; i < 7; i++)
+    static const char *const look_keys[] = {"look_sat", "look_gain", "look_lift", "look_keep", "look_r", "look_g", "look_b", "look_vivid"};
+    static const double look_max[] = {100, 100, 20, 100, 200, 200, 200, 100};
+    double lv[8] = {100, 100, 0, 0, 100, 100, 100, 0};
+    for (size_t i = 0; i < 8; i++)
         if (!num(j, look_keys[i], 0, look_max[i], &lv[i], &err)) {
             refuse(err);
             return;
@@ -1974,6 +1974,7 @@ void Server::op_host(Client &c, uint32_t ref, const cr::Json &j)
     h.look.keep = (float)(lv[3] / 100);
     for (int k = 0; k < 3; k++)
         h.look.tint[k] = (float)(lv[4 + k] / 100);
+    h.look.vivid = (float)(lv[7] / 100);
     h.card.x = (int32_t)cv[0];
     h.card.top = (int32_t)cv[1];
     h.card.w = (uint32_t)cv[2];

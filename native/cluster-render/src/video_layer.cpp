@@ -452,14 +452,16 @@ std::string look_shader(const char *fs)
     s.replace(at, m.size(), "void cr_unlooked()");
     s += R"(
 uniform vec4 u_look;
-uniform vec3 u_tint;
+uniform vec4 u_tint;
 void main() {
     cr_unlooked();
     vec3 c = gl_FragColor.rgb;
     float y = dot(c, vec3(0.299, 0.587, 0.114));
-    vec3 g = (u_look.z + (vec3(y) + (c - vec3(y)) * u_look.x) * u_look.y) * u_tint;
+    vec3 g = (u_look.z + (vec3(y) + (c - vec3(y)) * u_look.x) * u_look.y) * u_tint.rgb;
     float keep = u_look.w > 0.0 ? max(smoothstep(u_look.w, u_look.w + 0.12, y),
                                       smoothstep(0.2, 0.35, c.r - max(c.g, c.b))) : 0.0;
+    if (u_tint.w > 0.0)
+        keep = max(keep, smoothstep(u_tint.w, u_tint.w + 0.1, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))));
     gl_FragColor.rgb = clamp(mix(g, c, keep), 0.0, 1.0);
 })";
     return s;
@@ -470,7 +472,8 @@ bool VideoLayer::look_uniforms(Graph *g, int q) const
     if (!look_.on() || !q)
         return true;
     const float l[4] = {look_.sat, look_.gain, look_.lift, look_.keep};
-    return g->uniform(q, "u_look", l, 4) && g->uniform(q, "u_tint", look_.tint, 3);
+    const float t[4] = {look_.tint[0], look_.tint[1], look_.tint[2], look_.vivid};
+    return g->uniform(q, "u_look", l, 4) && g->uniform(q, "u_tint", t, 4);
 }
 
 bool VideoLayer::set_look(const VideoLook &l, int atlas_effect, int block_effect)

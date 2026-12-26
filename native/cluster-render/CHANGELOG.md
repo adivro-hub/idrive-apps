@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+An app that grades the map can keep its strongly coloured parts, such as the route and the traffic, as they are.
+
 ## 0.11.4
 
 The map's look no longer turns the whole map into one flat colour.

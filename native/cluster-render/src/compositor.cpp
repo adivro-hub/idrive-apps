@@ -2026,8 +2026,8 @@ std::string Compositor::scene_text(uint32_t id) const
             text += b;
         }
         if (h.look.on()) {
-            std::snprintf(b, sizeof b, ", its look sat %.2f gain %.2f lift %.2f keep %.2f tint %.2f %.2f %.2f%s",
-                          h.look.sat, h.look.gain, h.look.lift, h.look.keep, h.look.tint[0], h.look.tint[1],
+            std::snprintf(b, sizeof b, ", its look sat %.2f gain %.2f lift %.2f keep %.2f vivid %.2f tint %.2f %.2f %.2f%s",
+                          h.look.sat, h.look.gain, h.look.lift, h.look.keep, h.look.vivid, h.look.tint[0], h.look.tint[1],
                           h.look.tint[2], look_tried_ && !look_fx_[0] ? ", not drawn here" : "");
             text += b;
         }

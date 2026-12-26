@@ -274,8 +274,10 @@ struct Host {
     unsigned edge_top = 0, edge_bottom = 0, edge_fade = 0, edge_dim = 0, edge_blur = 0;
     /* the look of the hosted picture, in percent (PROTOCOL.md "host",
      * look_*; sent, all seven, when one differs from its default; the event
-     * never carries it). Only to a service whose hello has host_look. */
-    unsigned look_sat = 100, look_gain = 100, look_lift = 0, look_keep = 0, look_r = 100, look_g = 100, look_b = 100;
+     * never carries it). Only to a service whose hello has host_look;
+     * look_vivid only to one with host_look 2. */
+    unsigned look_sat = 100, look_gain = 100, look_lift = 0, look_keep = 0, look_r = 100, look_g = 100, look_b = 100,
+             look_vivid = 0;
     bool looks() const
     {
         return look_sat != 100 || look_gain != 100 || look_lift || look_keep || look_r != 100 || look_g != 100 ||
@@ -302,7 +304,7 @@ struct Host {
                edge_top == o.edge_top && edge_bottom == o.edge_bottom && edge_fade == o.edge_fade &&
                edge_dim == o.edge_dim && edge_blur == o.edge_blur && look_sat == o.look_sat && look_gain == o.look_gain &&
                look_lift == o.look_lift && look_keep == o.look_keep && look_r == o.look_r && look_g == o.look_g &&
-               look_b == o.look_b && card_x == o.card_x && card_top == o.card_top &&
+               look_b == o.look_b && look_vivid == o.look_vivid && card_x == o.card_x && card_top == o.card_top &&
                card_bottom == o.card_bottom && card_w == o.card_w;
     }
     bool operator!=(const Host &o) const { return !(*this == o); }
