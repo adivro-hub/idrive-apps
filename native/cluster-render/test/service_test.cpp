@@ -2458,6 +2458,51 @@ static void layers_and_hosting()
     r.pump(100);
     ok("hosted again without an edge: no edge quads", b.hosts.count("map") && g->visible().size() == 2);
 
+    /* The host's look: the producer's video drawn by look_shader() of its
+     * own effect, with the look's uniforms; out of range refused; without
+     * it, its own effect again. */
+    cr::Host lh = h;
+    lh.look_sat = 12;
+    lh.look_gain = 38;
+    lh.look_lift = 3;
+    lh.look_keep = 72;
+    lh.look_r = 85;
+    lh.look_g = 95;
+    lh.look_b = 120;
+    a.host(sc, lh);
+    r.pump(100);
+    g = r.gpu.graph("panel");
+    std::vector<FakeQuad> looked;
+    for (int q : g->visible())
+        if (g->shown.quads.at(q).uniforms.count("u_look"))
+            looked.push_back(g->shown.quads.at(q));
+    auto near = [](const std::vector<float> &v, const std::vector<float> &w) {
+        if (v.size() != w.size())
+            return false;
+        for (size_t i = 0; i < v.size(); i++)
+            if (std::fabs(v[i] - w[i]) > 1e-4f)
+                return false;
+        return true;
+    };
+    ok("a look: the video's quad drawn with the look's effect and uniforms, still shown, the status says it",
+       g->visible().size() == 2 && looked.size() == 1 && looked[0].r.x == 700 && looked[0].r.w == 560 &&
+           near(looked[0].uniforms["u_look"], {0.12f, 0.38f, 0.03f, 0.72f}) &&
+           near(looked[0].uniforms["u_tint"], {0.85f, 0.95f, 1.2f}) && looked[0].uniforms["u_opacity"][0] > 0 &&
+           eb.layer[video] == "shown" && has(r.svc->server().status_text(r.now), "its look sat 0.12 gain 0.38"));
+    cr::Host bright = lh;
+    bright.look_lift = 21;
+    a.host(sc, bright);
+    r.pump(100);
+    ok("a look out of range refused", has(ea.errors, "host: look_lift must be a number from 0 to 20"));
+    a.host(sc, h);
+    r.pump(100);
+    looked.clear();
+    for (int q : g->visible())
+        if (g->shown.quads.at(q).uniforms.count("u_look"))
+            looked.push_back(g->shown.quads.at(q));
+    ok("hosted again without a look: its own effect, no look uniforms", b.hosts.count("map") && g->visible().size() == 2 &&
+                                                                         looked.empty() && eb.layer[video] == "shown");
+
     /* The video's write refused: it holds the target (a half-written
      * buffer); the file's edits flush all the same. */
     g->write_budget = 0;

@@ -136,6 +136,8 @@ Compositor::~Compositor()
     if (sdf_fx_) gpu_->drop_effect(sdf_fx_);
     for (int fx : edge_fx_)
         if (fx) gpu_->drop_effect(fx);
+    for (int fx : look_fx_)
+        if (fx) gpu_->drop_effect(fx);
     if (cut_fx_) gpu_->drop_effect(cut_fx_);
 }
 
@@ -185,6 +187,43 @@ bool Compositor::edge_effects()
             log_warn("compositor: no edges for hosts' packed videos: %s", why.c_str());
     }
     return edge_fx_[0] != 0;
+}
+
+void Compositor::look_effects()
+{
+    if (look_tried_)
+        return;
+    look_tried_ = true;
+    const std::string src[3] = {look_shader(crk::kAtlasFragmentShader), look_shader(crk::kBlockFragmentShader),
+                                look_shader(crk::map_block_shader().c_str())};
+    static const char *const kind[3] = {"videos", "packed videos", "map dictionary videos"};
+    for (int k = 0; k < 3; k++) {
+        std::string why = src[k].empty() ? "no main() to wrap" : "";
+        if (!src[k].empty() && !(look_fx_[k] = gpu_->effect(kQuadVertexShader, src[k].c_str(), &why)))
+            look_fx_[k] = 0;
+        if (!look_fx_[k])
+            log_warn("compositor: no look for hosts' %s: %s", kind[k], why.c_str());
+    }
+}
+
+VideoLook Compositor::look_for(int ti, const Entry &e) const
+{
+    const Rect &r = e.layer->params.rect;
+    const int64_t x0 = r.x, y0 = r.y, x1 = x0 + r.w, y1 = y0 + r.h;
+    for (const auto &kv : scenes_) {
+        const SceneEntry &s = kv.second;
+        if (s.target != ti || s.owner == e.owner || !s.error.empty())
+            continue;
+        for (const auto &hk : s.hosts) {
+            const Host &h = hk.second;
+            if (!h.shown || !h.look.on() || x0 < h.rect.x || y0 < h.rect.y || x1 > (int64_t)h.rect.x + h.rect.w ||
+                y1 > (int64_t)h.rect.y + h.rect.h)
+                continue;
+            return h.look;
+        }
+    }
+    const LayerHost *lh = layer_hosts_.empty() ? nullptr : layer_host_of(ti, e);
+    return lh && lh->host.look.on() ? lh->host.look : VideoLook();
 }
 
 uint32_t Compositor::admit(uint64_t owner, int target, int64_t pixel_bytes, std::string *err)
@@ -1986,6 +2025,12 @@ std::string Compositor::scene_text(uint32_t id) const
                           edge_tried_ && !edge_fx_[0] ? ", not drawn here" : "");
             text += b;
         }
+        if (h.look.on()) {
+            std::snprintf(b, sizeof b, ", its look sat %.2f gain %.2f lift %.2f keep %.2f tint %.2f %.2f %.2f%s",
+                          h.look.sat, h.look.gain, h.look.lift, h.look.keep, h.look.tint[0], h.look.tint[1],
+                          h.look.tint[2], look_tried_ && !look_fx_[0] ? ", not drawn here" : "");
+            text += b;
+        }
     }
     return text;
 }
@@ -2427,6 +2472,13 @@ void Compositor::arrange(int64_t now_ms)
                     ed = VideoEdge();
                 auto *video = static_cast<VideoLayer *>(e.layer.get());
                 if (video->set_edge(ed, edge_fx_[0], edge_fx_[video->dictionary() ? 2 : 1])) {
+                    t.dirty = true;
+                    mark(e, t.arr.order[pos], t);
+                }
+                const VideoLook lk = look_for((int)ti, e);
+                if (lk.on())
+                    look_effects();
+                if (video->set_look(lk, look_fx_[0], look_fx_[video->dictionary() ? 2 : 1])) {
                     t.dirty = true;
                     mark(e, t.arr.order[pos], t);
                 }

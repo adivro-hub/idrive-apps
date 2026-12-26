@@ -442,13 +442,90 @@ bool VideoLayer::ensure_block_resources()
     return true;
 }
 
+std::string look_shader(const char *fs)
+{
+    std::string s = fs ? fs : "";
+    const std::string m = "void main()";
+    const size_t at = s.find(m);
+    if (at == std::string::npos || s.find(m, at + 1) != std::string::npos)
+        return std::string();
+    s.replace(at, m.size(), "void cr_unlooked()");
+    s += R"(
+uniform vec4 u_look;
+uniform vec3 u_tint;
+void main() {
+    cr_unlooked();
+    vec3 c = gl_FragColor.rgb;
+    float y = dot(c, vec3(0.299, 0.587, 0.114));
+    vec3 g = (u_look.w + (vec3(y) + (c - vec3(y)) * u_look.x) * u_look.y) * u_tint;
+    float keep = u_look.w > 0.0 ? max(smoothstep(u_look.w, u_look.w + 0.12, y),
+                                      smoothstep(0.2, 0.35, c.r - max(c.g, c.b))) : 0.0;
+    gl_FragColor.rgb = clamp(mix(g, c, keep), 0.0, 1.0);
+})";
+    return s;
+}
+
+bool VideoLayer::look_uniforms(Graph *g, int q) const
+{
+    if (!look_.on() || !q)
+        return true;
+    const float l[4] = {look_.sat, look_.gain, look_.lift, look_.keep};
+    return g->uniform(q, "u_look", l, 4) && g->uniform(q, "u_tint", look_.tint, 3);
+}
+
+bool VideoLayer::set_look(const VideoLook &l, int atlas_effect, int block_effect)
+{
+    if (!own_effect_[0] && !own_effect_[1]) {
+        own_effect_[0] = atlas_effect_;
+        own_effect_[1] = block_effect_;
+    }
+    const bool on = l.on() && atlas_effect && block_effect;
+    const int a = on ? atlas_effect : own_effect_[0], b = on ? block_effect : own_effect_[1];
+    const VideoLook want = on ? l : VideoLook();
+    if (want == look_ && a == atlas_effect_ && b == block_effect_)
+        return false;
+    const bool remake = a != atlas_effect_ || b != block_effect_;
+    look_ = want;
+    atlas_effect_ = a;
+    block_effect_ = b;
+    if (!g_)
+        return true;
+    if (!remake) {
+        look_uniforms(g_, atlas_quad_);
+        look_uniforms(g_, block_quad_);
+        return true;
+    }
+    /* the quads again with the other effect: as they were (texture, bank, order, shown, opacity) */
+    if (atlas_quad_) {
+        g_->drop_quad(atlas_quad_);
+        atlas_quad_ = 0;
+        if (atlas_buf_ && !make_atlas_quads(g_) && atlas_quad_) {
+            g_->drop_quad(atlas_quad_);
+            atlas_quad_ = 0;
+        }
+    }
+    if (block_quad_) {
+        g_->drop_quad(block_quad_);
+        block_quad_ = 0;
+        if (block_buf_[0] && make_block_quads(g_))
+            bank_quads(block_buf_[block_bank_]);
+        else if (block_quad_) {
+            g_->drop_quad(block_quad_);
+            block_quad_ = 0;
+        }
+    }
+    show_quads(blocks_shown_);
+    set_opacity();
+    return true;
+}
+
 bool VideoLayer::make_atlas_quads(Graph *g)
 {
     const float size[2] = {(float)p_.w, (float)p_.h}, zero = 0.0f;
     atlas_quad_ = g->quad(atlas_effect_, drawn_params().rect);
     return atlas_quad_ && g->turn(atlas_quad_, drawn_params().turn()) && g->texture(atlas_quad_, "u_image", atlas_buf_) &&
            g->uniform(atlas_quad_, "u_size", size, 2) && g->uniform(atlas_quad_, "u_opacity", &zero, 1) &&
-           g->show(atlas_quad_, false) && g->order(atlas_quad_, order_);
+           g->show(atlas_quad_, false) && g->order(atlas_quad_, order_) && look_uniforms(g, atlas_quad_);
 }
 
 bool VideoLayer::make_block_quads(Graph *g)
@@ -458,7 +535,8 @@ bool VideoLayer::make_block_quads(Graph *g)
     return block_quad_ && g->turn(block_quad_, drawn_params().turn()) && g->texture(block_quad_, "u_image", block_buf_[0]) &&
            (!dictionary_ || g->uniform(block_quad_, "u_indexed", &zero, 1)) &&
            g->uniform(block_quad_, "u_size", size, 2) && g->uniform(block_quad_, "u_opacity", &zero, 1) &&
-           g->show(block_quad_, false) && g->order(block_quad_, order_ + 1);
+           g->show(block_quad_, false) && g->order(block_quad_, order_ + 1) &&
+           look_uniforms(g, block_quad_);
 }
 
 void VideoLayer::drop_quads()

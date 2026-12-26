@@ -336,6 +336,7 @@ class ClusterRender extends EventEmitter {
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.hostEdge = ev.host_edge === 1;   /* takes a host's edge_* */
+            this.hostLook = ev.host_look === 1;   /* takes a host's look_* */
             this.preload = ev.preload === 1;      /* knows a layer's preload */
             this.othersFps = ev.others_fps === 1;   /* knows a layer's others_fps */
             this.renderState = ev.render_state === 1;   /* takes blend factors, depth_func, color_mask */
@@ -709,6 +710,9 @@ class ClusterRender extends EventEmitter {
      * when src_w and src_h are set, else all of it), shown; edge_top,
      * edge_bottom, edge_fade, edge_dim, edge_blur (the edge drawn on the
      * hosted picture; sent, all five, when edge_top or edge_bottom is set);
+     * look_sat, look_gain, look_lift, look_keep, look_r, look_g, look_b (the
+     * hosted picture's look in percent, each sent when it is a number; a
+     * service whose hello has no host_look 1 ignores them);
      * layout (<owner>/<name>, the picture the host wants in the rect: the
      * hosted producer reads it from the host event; a service whose hello
      * has no host_layout 1 ignores it); card_x, card_top, card_w,
@@ -794,6 +798,8 @@ class ClusterRender extends EventEmitter {
         }
         if (opts.edge_top || opts.edge_bottom)
             ['edge_top', 'edge_bottom', 'edge_fade', 'edge_dim', 'edge_blur'].forEach((k) => { m[k] = opts[k] || 0; });
+        /* the look of the hosted picture, in percent, each sent when set (a service whose hello has no host_look 1 ignores them) */
+        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
         if (opts.card_w) {
             ['card_x', 'card_top', 'card_w'].forEach((k) => { m[k] = opts[k] || 0; });
             if (opts.card_bottom) m.card_bottom = opts.card_bottom;

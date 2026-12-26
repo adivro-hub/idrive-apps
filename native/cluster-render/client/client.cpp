@@ -1017,6 +1017,10 @@ std::string Client::host_json(const std::pair<std::string, std::string> &by, con
         kv.insert(kv.end(), {{"edge_top", num(h.edge_top)}, {"edge_bottom", num(h.edge_bottom)},
                              {"edge_fade", num(h.edge_fade)}, {"edge_dim", num(h.edge_dim)},
                              {"edge_blur", num(h.edge_blur)}});
+    if (h.looks())
+        kv.insert(kv.end(), {{"look_sat", num(h.look_sat)}, {"look_gain", num(h.look_gain)},
+                             {"look_lift", num(h.look_lift)}, {"look_keep", num(h.look_keep)}, {"look_r", num(h.look_r)},
+                             {"look_g", num(h.look_g)}, {"look_b", num(h.look_b)}});
     if (h.card_w)
         kv.insert(kv.end(), {{"card_x", num(h.card_x)}, {"card_top", num(h.card_top)}, {"card_w", num(h.card_w)}});
     if (h.card_w && h.card_bottom)

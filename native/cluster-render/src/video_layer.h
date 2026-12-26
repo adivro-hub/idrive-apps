@@ -99,6 +99,28 @@ struct VideoEdge {
     }
     bool operator!=(const VideoEdge &o) const { return !(*this == o); }
 };
+/* A host's look for the hosted picture (PROTOCOL.md "host", look_*): its
+ * colour's saturation, gain and lift (after the gain), a tint multiplied
+ * in, and the parts kept as they are: pixels at least keep bright (a
+ * smooth step over 0.12 above it) and red ones (traffic), 0: none kept.
+ * The default changes nothing. */
+struct VideoLook {
+    float sat = 1, gain = 1, lift = 0, keep = 0;
+    float tint[3] = {1, 1, 1};
+    bool on() const { return sat != 1 || gain != 1 || lift != 0 || tint[0] != 1 || tint[1] != 1 || tint[2] != 1; }
+    bool operator==(const VideoLook &o) const
+    {
+        return sat == o.sat && gain == o.gain && lift == o.lift && keep == o.keep && tint[0] == o.tint[0] &&
+               tint[1] == o.tint[1] && tint[2] == o.tint[2];
+    }
+    bool operator!=(const VideoLook &o) const { return !(*this == o); }
+};
+/* A video fragment shader with the look after its colour: its main()
+ * renamed and a main() that calls it, then grades gl_FragColor's rgb by
+ * u_look (sat, gain, lift, keep) and u_tint. Empty for a shader without
+ * exactly one "void main()". */
+std::string look_shader(const char *fs);
+
 /* The edge quads' effects: the atlas's colour and the packed blocks'. */
 extern const char *const kEdgeAtlasFragmentShader;
 std::string edge_block_shader(bool indexed);
@@ -171,6 +193,12 @@ public:
      * when it changed. A turned layer's edge is drawn unturned. */
     bool set_edge(const VideoEdge &e, int atlas_effect, int block_effect);
     const VideoEdge &edge() const { return edge_; }
+
+    /* Its look (none by default): the atlas and the packed quad drawn by
+     * these effects of look_shader() while it is on, by the layer's own
+     * otherwise (0: the layer's own). True when it changed. */
+    bool set_look(const VideoLook &l, int atlas_effect, int block_effect);
+    const VideoLook &look() const { return look_; }
     static const uint32_t kEdgeInset = 2;
 
     /* The atlas tiles (row by row, planner's) the next flush shows wholly
@@ -307,6 +335,9 @@ private:
     bool have_ = false;
 
     int atlas_quad_ = 0, block_quad_ = 0;
+    VideoLook look_;
+    int own_effect_[2] = {0, 0};   /* the layer's own atlas and block effects, set at the first look */
+    bool look_uniforms(Graph *g, int q) const;
     VideoEdge edge_;
     int edge_fx_[2] = {0, 0};
     int edge_quad_[2][2] = {{0, 0}, {0, 0}};   /* [atlas, blocks][top, bottom] */

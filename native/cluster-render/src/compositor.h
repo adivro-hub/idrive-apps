@@ -245,6 +245,7 @@ struct Host {
      * from layers", hide). */
     bool hide = false;
     VideoEdge edge;
+    VideoLook look;   /* its look on the hosted picture (PROTOCOL.md "host", look_*) */
     /* The hosting app's name for the picture it wants in the rect, carried
      * to every client in the host event and never interpreted here
      * (PROTOCOL.md "host", layout); empty: none. */
@@ -991,6 +992,13 @@ private:
     bool edge_effects();
     /* The edge of the host whose rect holds e's video on target ti, or none. */
     VideoEdge edge_for(int ti, const Entry &e) const;
+    /* look_shader() of the atlas's, the direct blocks' and the indexed
+     * blocks' effects, compiled at the first look a host asks for; refused,
+     * that kind is drawn without the look. */
+    int look_fx_[3] = {};
+    bool look_tried_ = false;
+    void look_effects();
+    VideoLook look_for(int ti, const Entry &e) const;
     int cut_fx_ = 0;   /* the cut-outs' quads (cutout()), compiled at the first */
     /* The target's cut-outs to its scene; false where it refused them. */
     bool apply_cuts(Target &t);
