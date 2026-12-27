@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The parts of the map left in their own colours fade softly into the rest.
+
 ## 0.11.6
 
 An app that grades the map can leave two parts of it in their own colours, such as the phone's turn card and arrival bar.

@@ -455,7 +455,13 @@ uniform vec4 u_look;
 uniform vec4 u_tint;
 uniform vec4 u_free1, u_free2;
 float cr_free(vec4 f) {
-    return step(f.x, v_uv.x) * step(v_uv.x, f.z) * step(f.y, v_uv.y) * step(v_uv.y, f.w);
+    /* soft edges: the picture's own colour whole in the rect, fading out over about 3 % of its width and
+     * 6 % of its height around it (none: f all -1) */
+    if (f.z <= f.x)
+        return 0.0;
+    vec2 e = vec2(0.03, 0.06);
+    vec2 a = smoothstep(f.xy - e, f.xy, v_uv) * (1.0 - smoothstep(f.zw, f.zw + e, v_uv));
+    return a.x * a.y;
 }
 void main() {
     cr_unlooked();
