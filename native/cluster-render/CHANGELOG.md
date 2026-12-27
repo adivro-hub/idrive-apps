@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.7
+
 The parts of the map left in their own colours fade softly into the rest.
 
 ## 0.11.6
