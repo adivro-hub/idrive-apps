@@ -2470,6 +2470,10 @@ static void layers_and_hosting()
     lh.look_g = 95;
     lh.look_b = 120;
     lh.look_vivid = 40;
+    lh.look_free1_x = 300;
+    lh.look_free1_y = 100;
+    lh.look_free1_w = 400;
+    lh.look_free1_h = 250;
     a.host(sc, lh);
     r.pump(100);
     g = r.gpu.graph("panel");
@@ -2488,8 +2492,11 @@ static void layers_and_hosting()
     ok("a look: the video's quad drawn with the look's effect and uniforms, still shown, the status says it",
        g->visible().size() == 2 && looked.size() == 1 && looked[0].r.x == 700 && looked[0].r.w == 560 &&
            near(looked[0].uniforms["u_look"], {0.12f, 0.38f, 0.03f, 0.72f}) &&
-           near(looked[0].uniforms["u_tint"], {0.85f, 0.95f, 1.2f, 0.4f}) && looked[0].uniforms["u_opacity"][0] > 0 &&
-           eb.layer[video] == "shown" && has(r.svc->server().status_text(r.now), "its look sat 0.12 gain 0.38 lift 0.03 keep 0.72 vivid 0.40"));
+           near(looked[0].uniforms["u_tint"], {0.85f, 0.95f, 1.2f, 0.4f}) &&
+           near(looked[0].uniforms["u_free1"], {0.3f, 0.1f, 0.7f, 0.35f}) &&
+           near(looked[0].uniforms["u_free2"], {-1, -1, -1, -1}) && looked[0].uniforms["u_opacity"][0] > 0 &&
+           eb.layer[video] == "shown" && has(r.svc->server().status_text(r.now), "its look sat 0.12 gain 0.38 lift 0.03 keep 0.72 vivid 0.40") &&
+           has(r.svc->server().status_text(r.now), "as it is at 0.300,0.100-0.700,0.350"));
     cr::Host bright = lh;
     bright.look_lift = 21;
     a.host(sc, bright);

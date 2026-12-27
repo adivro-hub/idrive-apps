@@ -1314,7 +1314,7 @@ void Server::on_json(Client &c, const std::string &body, int64_t now_ms)
                                  {"repeat", "1"},
                                  {"always_packed", "1"},
                                  {"host_edge", "1"},
-                                 {"host_look", "2"},
+                                 {"host_look", "3"},
                                  {"preload", "1"},
                                  {"others_fps", "1"},
                                  {"render_state", "1"},
@@ -1928,10 +1928,11 @@ void Server::op_host(Client &c, uint32_t ref, const cr::Json &j)
         }
     /* the optional look of the hosted picture (PROTOCOL.md "host", look_*),
      * in percent */
-    static const char *const look_keys[] = {"look_sat", "look_gain", "look_lift", "look_keep", "look_r", "look_g", "look_b", "look_vivid"};
-    static const double look_max[] = {100, 100, 20, 100, 200, 200, 200, 100};
-    double lv[8] = {100, 100, 0, 0, 100, 100, 100, 0};
-    for (size_t i = 0; i < 8; i++)
+    static const char *const look_keys[] = {"look_sat", "look_gain", "look_lift", "look_keep", "look_r", "look_g", "look_b", "look_vivid",
+        "look_free1_x", "look_free1_y", "look_free1_w", "look_free1_h", "look_free2_x", "look_free2_y", "look_free2_w", "look_free2_h"};
+    static const double look_max[] = {100, 100, 20, 100, 200, 200, 200, 100, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000};
+    double lv[16] = {100, 100, 0, 0, 100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    for (size_t i = 0; i < 16; i++)
         if (!num(j, look_keys[i], 0, look_max[i], &lv[i], &err)) {
             refuse(err);
             return;
@@ -1975,6 +1976,15 @@ void Server::op_host(Client &c, uint32_t ref, const cr::Json &j)
     for (int k = 0; k < 3; k++)
         h.look.tint[k] = (float)(lv[4 + k] / 100);
     h.look.vivid = (float)(lv[7] / 100);
+    for (int i = 0; i < 2; i++) {
+        const double *r = lv + 8 + 4 * i;   /* x, y, w, h in permille of the picture */
+        if (r[2] > 0 && r[3] > 0) {
+            h.look.free_[i][0] = (float)(r[0] / 1000);
+            h.look.free_[i][1] = (float)(r[1] / 1000);
+            h.look.free_[i][2] = (float)(std::min(1000.0, r[0] + r[2]) / 1000);
+            h.look.free_[i][3] = (float)(std::min(1000.0, r[1] + r[3]) / 1000);
+        }
+    }
     h.card.x = (int32_t)cv[0];
     h.card.top = (int32_t)cv[1];
     h.card.w = (uint32_t)cv[2];

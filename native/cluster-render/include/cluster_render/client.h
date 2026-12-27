@@ -278,6 +278,10 @@ struct Host {
      * look_vivid only to one with host_look 2. */
     unsigned look_sat = 100, look_gain = 100, look_lift = 0, look_keep = 0, look_r = 100, look_g = 100, look_b = 100,
              look_vivid = 0;
+    /* parts of the hosted picture left as they are, x, y, w, h in permille of
+     * the picture (sent with the look when w and h are set; host_look 3) */
+    unsigned look_free1_x = 0, look_free1_y = 0, look_free1_w = 0, look_free1_h = 0;
+    unsigned look_free2_x = 0, look_free2_y = 0, look_free2_w = 0, look_free2_h = 0;
     bool looks() const
     {
         return look_sat != 100 || look_gain != 100 || look_lift || look_keep || look_r != 100 || look_g != 100 ||
@@ -304,7 +308,10 @@ struct Host {
                edge_top == o.edge_top && edge_bottom == o.edge_bottom && edge_fade == o.edge_fade &&
                edge_dim == o.edge_dim && edge_blur == o.edge_blur && look_sat == o.look_sat && look_gain == o.look_gain &&
                look_lift == o.look_lift && look_keep == o.look_keep && look_r == o.look_r && look_g == o.look_g &&
-               look_b == o.look_b && look_vivid == o.look_vivid && card_x == o.card_x && card_top == o.card_top &&
+               look_b == o.look_b && look_vivid == o.look_vivid && look_free1_x == o.look_free1_x &&
+               look_free1_y == o.look_free1_y && look_free1_w == o.look_free1_w && look_free1_h == o.look_free1_h &&
+               look_free2_x == o.look_free2_x && look_free2_y == o.look_free2_y && look_free2_w == o.look_free2_w &&
+               look_free2_h == o.look_free2_h && card_x == o.card_x && card_top == o.card_top &&
                card_bottom == o.card_bottom && card_w == o.card_w;
     }
     bool operator!=(const Host &o) const { return !(*this == o); }

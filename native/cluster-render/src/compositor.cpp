@@ -2030,6 +2030,12 @@ std::string Compositor::scene_text(uint32_t id) const
                           h.look.sat, h.look.gain, h.look.lift, h.look.keep, h.look.vivid, h.look.tint[0], h.look.tint[1],
                           h.look.tint[2], look_tried_ && !look_fx_[0] ? ", not drawn here" : "");
             text += b;
+            for (int i = 0; i < 2; i++)
+                if (h.look.free_[i][2] > h.look.free_[i][0]) {
+                    std::snprintf(b, sizeof b, ", as it is at %.3f,%.3f-%.3f,%.3f", h.look.free_[i][0], h.look.free_[i][1],
+                                  h.look.free_[i][2], h.look.free_[i][3]);
+                    text += b;
+                }
         }
     }
     return text;

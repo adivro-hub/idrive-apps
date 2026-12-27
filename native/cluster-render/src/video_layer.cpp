@@ -453,6 +453,10 @@ std::string look_shader(const char *fs)
     s += R"(
 uniform vec4 u_look;
 uniform vec4 u_tint;
+uniform vec4 u_free1, u_free2;
+float cr_free(vec4 f) {
+    return step(f.x, v_uv.x) * step(v_uv.x, f.z) * step(f.y, v_uv.y) * step(v_uv.y, f.w);
+}
 void main() {
     cr_unlooked();
     vec3 c = gl_FragColor.rgb;
@@ -462,6 +466,7 @@ void main() {
                                       smoothstep(0.2, 0.35, c.r - max(c.g, c.b))) : 0.0;
     if (u_tint.w > 0.0)
         keep = max(keep, smoothstep(u_tint.w, u_tint.w + 0.1, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))));
+    keep = max(keep, max(cr_free(u_free1), cr_free(u_free2)));
     gl_FragColor.rgb = clamp(mix(g, c, keep), 0.0, 1.0);
 })";
     return s;
@@ -473,7 +478,14 @@ bool VideoLayer::look_uniforms(Graph *g, int q) const
         return true;
     const float l[4] = {look_.sat, look_.gain, look_.lift, look_.keep};
     const float t[4] = {look_.tint[0], look_.tint[1], look_.tint[2], look_.vivid};
-    return g->uniform(q, "u_look", l, 4) && g->uniform(q, "u_tint", t, 4);
+    float f[2][4];
+    for (int i = 0; i < 2; i++) {
+        const bool on = look_.free_[i][2] > look_.free_[i][0] && look_.free_[i][3] > look_.free_[i][1];
+        for (int k = 0; k < 4; k++)
+            f[i][k] = on ? look_.free_[i][k] : -1.0f;   /* none: no v_uv is at most -1 */
+    }
+    return g->uniform(q, "u_look", l, 4) && g->uniform(q, "u_tint", t, 4) && g->uniform(q, "u_free1", f[0], 4) &&
+           g->uniform(q, "u_free2", f[1], 4);
 }
 
 bool VideoLayer::set_look(const VideoLook &l, int atlas_effect, int block_effect)

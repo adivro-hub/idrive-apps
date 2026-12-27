@@ -1023,6 +1023,12 @@ std::string Client::host_json(const std::pair<std::string, std::string> &by, con
                              {"look_g", num(h.look_g)}, {"look_b", num(h.look_b)}});
     if (h.looks() && h.look_vivid)
         kv.push_back({"look_vivid", num(h.look_vivid)});
+    if (h.looks() && h.look_free1_w && h.look_free1_h)
+        kv.insert(kv.end(), {{"look_free1_x", num(h.look_free1_x)}, {"look_free1_y", num(h.look_free1_y)},
+                             {"look_free1_w", num(h.look_free1_w)}, {"look_free1_h", num(h.look_free1_h)}});
+    if (h.looks() && h.look_free2_w && h.look_free2_h)
+        kv.insert(kv.end(), {{"look_free2_x", num(h.look_free2_x)}, {"look_free2_y", num(h.look_free2_y)},
+                             {"look_free2_w", num(h.look_free2_w)}, {"look_free2_h", num(h.look_free2_h)}});
     if (h.card_w)
         kv.insert(kv.end(), {{"card_x", num(h.card_x)}, {"card_top", num(h.card_top)}, {"card_w", num(h.card_w)}});
     if (h.card_w && h.card_bottom)

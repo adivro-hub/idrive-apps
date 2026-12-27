@@ -336,7 +336,7 @@ class ClusterRender extends EventEmitter {
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.hostEdge = ev.host_edge === 1;   /* takes a host's edge_* */
-            this.hostLook = ev.host_look >= 1;   /* takes a host's look_* (2: and look_vivid) */
+            this.hostLook = ev.host_look >= 1;   /* takes a host's look_* (2: and look_vivid; 3: and look_free*_) */
             this.preload = ev.preload === 1;      /* knows a layer's preload */
             this.othersFps = ev.others_fps === 1;   /* knows a layer's others_fps */
             this.renderState = ev.render_state === 1;   /* takes blend factors, depth_func, color_mask */
@@ -799,7 +799,7 @@ class ClusterRender extends EventEmitter {
         if (opts.edge_top || opts.edge_bottom)
             ['edge_top', 'edge_bottom', 'edge_fade', 'edge_dim', 'edge_blur'].forEach((k) => { m[k] = opts[k] || 0; });
         /* the look of the hosted picture, in percent, each sent when set (a service whose hello has no host_look 1 ignores them) */
-        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b', 'look_vivid'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
+        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b', 'look_vivid', 'look_free1_x', 'look_free1_y', 'look_free1_w', 'look_free1_h', 'look_free2_x', 'look_free2_y', 'look_free2_w', 'look_free2_h'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
         if (opts.card_w) {
             ['card_x', 'card_top', 'card_w'].forEach((k) => { m[k] = opts[k] || 0; });
             if (opts.card_bottom) m.card_bottom = opts.card_bottom;

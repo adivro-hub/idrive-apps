@@ -110,11 +110,22 @@ struct VideoLook {
     float sat = 1, gain = 1, lift = 0, keep = 0;
     float tint[3] = {1, 1, 1};
     float vivid = 0;
+    /* up to two parts of the picture left as they are (x0, y0, x1, y1 in
+     * 0..1 of the picture, top left 0, 0; x1 <= x0: none) */
+    float free_[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
     bool on() const { return sat != 1 || gain != 1 || lift != 0 || tint[0] != 1 || tint[1] != 1 || tint[2] != 1; }
     bool operator==(const VideoLook &o) const
     {
         return sat == o.sat && gain == o.gain && lift == o.lift && keep == o.keep && tint[0] == o.tint[0] &&
-               tint[1] == o.tint[1] && tint[2] == o.tint[2] && vivid == o.vivid;
+               tint[1] == o.tint[1] && tint[2] == o.tint[2] && vivid == o.vivid && same_free(o);
+    }
+    bool same_free(const VideoLook &o) const
+    {
+        for (int i = 0; i < 2; i++)
+            for (int k = 0; k < 4; k++)
+                if (free_[i][k] != o.free_[i][k])
+                    return false;
+        return true;
     }
     bool operator!=(const VideoLook &o) const { return !(*this == o); }
 };
