@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.11.6
+
 An app that grades the map can leave two parts of it in their own colours, such as the phone's turn card and arrival bar.
 
 ## 0.11.5
